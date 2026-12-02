@@ -1,0 +1,742 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Petualangan Kata</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Lexend:wght@400;500;600&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+/* Konsep: dunia 3D ceria (bukit, awan, balon, kupu-kupu) di belakang kartu kaca besar. Bimo si panda 3D mengikuti jari. Semua soal dikerjakan dengan menyeret, menekan gelembung, dan mencolek benda 3D. */
+:root{
+  --sky:#BFE8FF; --ink:#1B2A41; --paper:#FFFFFF; --soft:#EAF5FF;
+  --sun:#FFC83D; --leaf:#1F9A63; --berry:#D93A5B; --grape:#5B3FC4; --line:#1B2A41;
+  --font-display:'Baloo 2','Trebuchet MS',sans-serif; --font-body:'Lexend','Segoe UI',Arial,sans-serif;
+  --fs:17px; color-scheme:light;
+}
+body.big{--fs:21px}
+body.hc{--sky:#FFFFFF; --soft:#FFFFFF; --ink:#000000; --leaf:#006B3C; --berry:#B00020; --grape:#3B1F9E; --sun:#FFD400; --line:#000}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sky);color:var(--ink);font-family:var(--font-body);font-size:var(--fs);line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 40px;
+  -webkit-tap-highlight-color:transparent}
+body.nogl{background:linear-gradient(#8FD3FF,#DDF3FF 60%,#BFEFB0)}
+#bg,#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#fx{z-index:60;pointer-events:none}
+body.hc #bg{display:none}
+.app{position:relative;z-index:1;max-width:940px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:4px solid var(--grape);outline-offset:3px}
+body.hc :focus-visible{outline-color:#000;outline-width:5px}
+
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.brand{font-family:var(--font-display);font-weight:800;font-size:1.9rem;margin:0;line-height:1.05;color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink)}
+body.hc .brand{color:#000;-webkit-text-stroke:0;text-shadow:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tool{min-height:46px;padding:6px 14px;border-radius:14px;border:3px solid var(--line);background:rgba(255,255,255,.92);font-weight:600;font-size:.82rem}
+.tool[aria-pressed="true"]{background:var(--sun)}
+body.hc .tool[aria-pressed="true"]{background:#000;color:#fff}
+
+.panel{background:rgba(255,255,255,.93);backdrop-filter:blur(6px);border:3px solid var(--line);border-radius:28px;padding:20px;box-shadow:0 8px 0 rgba(27,42,65,.28)}
+body.hc .panel{background:#fff;border-width:4px;box-shadow:none;backdrop-filter:none}
+.guide{display:flex;gap:6px;align-items:center;padding:10px 18px 10px 8px}
+.mascot{width:150px;height:170px;flex:none;touch-action:pan-y}
+.mascot svg{width:100%;height:100%}
+.bubble{position:relative;background:#fff;border:3px solid var(--line);border-radius:22px;padding:12px 18px;font-weight:500;flex:1;min-width:0;font-size:1.02rem}
+.bubble::before{content:"";position:absolute;left:-12px;top:50%;margin-top:-9px;width:18px;height:18px;background:#fff;border-left:3px solid var(--line);border-bottom:3px solid var(--line);transform:rotate(45deg)}
+@media(max-width:560px){.mascot{width:104px;height:122px}.brand{font-size:1.5rem}}
+
+h2{font-family:var(--font-display);font-weight:800;font-size:1.75rem;margin:0 0 4px;line-height:1.15;text-wrap:balance}
+p{margin:0}
+.lead{max-width:62ch}
+.cap{font-size:.85rem;opacity:.8;margin-top:6px;text-align:center}
+
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:16px}
+.lv{min-height:176px;text-align:left;border:3px solid var(--line);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 0 var(--line);transition:transform .15s,box-shadow .15s}
+.lv:hover{transform:translateY(-4px) rotate(-.6deg)}
+.lv:active{transform:translateY(5px);box-shadow:0 1px 0 var(--line)}
+.lv b{font-family:var(--font-display);font-size:1.4rem;line-height:1.1}
+.lv small{font-size:.86rem}
+.lv .tag{align-self:flex-start;font-size:.74rem;font-weight:600;background:var(--ink);color:#fff;border-radius:99px;padding:2px 10px}
+.stars{margin-top:auto;font-size:1.6rem;letter-spacing:4px;color:var(--sun);-webkit-text-stroke:1.5px var(--ink)}
+.lv:nth-child(1){background:#FFE9B0}.lv:nth-child(2){background:#CFF3DE}.lv:nth-child(3){background:#DCD3FF}.lv:nth-child(4){background:#FFD3DE}
+body.hc .lv:nth-child(n){background:#fff}
+
+.btn{min-height:60px;padding:10px 24px;border-radius:18px;border:3px solid var(--line);background:var(--sun);font-weight:600;font-size:1.05rem;box-shadow:0 5px 0 var(--line);transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.btn.alt{background:#fff}
+.btn.go{background:var(--leaf);color:#fff}
+body.hc .btn.go{background:#000}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.prog{display:flex;gap:6px;align-items:center}
+.dot{width:16px;height:16px;border-radius:50%;border:3px solid var(--line);background:#fff}
+.dot.on{background:var(--leaf)}.dot.now{background:var(--sun)}
+
+.play{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start;margin:14px 0}
+@media(max-width:700px){.play{grid-template-columns:1fr}}
+.stagebox{width:100%;max-width:340px;aspect-ratio:1/1;margin:0 auto;border:3px solid var(--line);border-radius:28px;overflow:hidden;background:radial-gradient(circle at 50% 38%,#fff 0,#dff3ff 55%,#a9d9ff 100%);position:relative}
+.stagebox canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.stagebox .nogl{display:grid;place-items:center;height:100%;font-family:var(--font-display);font-size:2rem;font-weight:800}
+.ctl{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sense{align-self:flex-start;font-size:.82rem;font-weight:600;background:var(--grape);color:#fff;border-radius:99px;padding:3px 14px}
+body.hc .sense{background:#000}
+.senseBtn{display:flex;align-items:center;gap:16px;min-height:96px;padding:12px 26px;border-radius:26px;border:3px solid var(--line);background:linear-gradient(#FFE27A,#FFC83D);font-family:var(--font-display);font-weight:800;font-size:1.7rem;box-shadow:0 7px 0 var(--line);animation:pulseBtn 1.4s ease-in-out infinite;text-align:left;line-height:1.1}
+.senseBtn svg{width:56px;height:56px;flex:none}
+.senseBtn:active{transform:translateY(6px);box-shadow:0 1px 0 var(--line);animation:none}
+.sent{font-family:var(--font-display);font-weight:600;font-size:1.65rem;line-height:1.35;text-wrap:balance}
+.blank{display:inline-block;min-width:6ch;padding:0 8px;border:4px dashed var(--grape);border-radius:14px;background:var(--soft);text-align:center;color:var(--grape);transition:background .15s,transform .15s}
+.blank.over{background:var(--sun);transform:scale(1.12)}
+.blank.ok{border-style:solid;border-color:var(--leaf);color:#fff;background:var(--leaf)}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.chip{min-height:72px;font-family:var(--font-display);font-weight:800;font-size:1.5rem;border:3px solid var(--line);border-radius:22px;box-shadow:0 6px 0 var(--line);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.chip:nth-child(3n+1){background:#FFE9B0}.chip:nth-child(3n+2){background:#CFF3DE}.chip:nth-child(3n){background:#DCD3FF}
+body.hc .chip:nth-child(n){background:#fff}
+.chip.lifted{opacity:.35}
+.chip[aria-disabled="true"]{opacity:.5;text-decoration:line-through}
+.ghost{position:fixed;z-index:200;pointer-events:none;transform:translate(-50%,-50%) rotate(-6deg) scale(1.1);box-shadow:0 14px 24px rgba(0,0,0,.3);min-width:140px;padding:10px 20px}
+.shake{animation:shake .4s}
+
+.fb{min-height:3.2em;margin-top:6px;padding:12px 16px;border-radius:16px;background:var(--soft);border:3px dashed var(--line);font-weight:500}
+.fb.good{border-style:solid;border-color:var(--leaf);background:#E3F8EC}
+body.hc .fb.good{background:#fff}
+.fb.try{border-style:solid;border-color:var(--grape)}
+
+/* gelembung kata */
+.arena{position:relative;height:370px;border:3px solid var(--line);border-radius:28px;overflow:hidden;margin:12px 0;background:linear-gradient(#BDEBFF,#7CCBF2 70%,#4FB3E8)}
+body.hc .arena{background:#fff}
+.bub{position:absolute;left:0;top:0;width:108px;height:108px;border-radius:50%;border:0;font-family:var(--font-display);font-weight:800;font-size:1.3rem;color:var(--ink);
+  background:radial-gradient(circle at 32% 28%,#fff 0,rgba(255,255,255,.55) 12%,var(--bc) 42%,var(--bd) 100%);box-shadow:inset -6px -8px 14px rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.2);will-change:transform}
+body.hc .bub{border:4px solid #000;background:#fff}
+.bub.pop{animation:bpop .3s forwards}
+.bub.nope{animation:bnope .7s forwards}
+.jar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.jar span{width:46px;height:46px;border-radius:50%;border:3px solid var(--line);background:#fff;display:grid;place-items:center;font-weight:800;color:#fff;font-size:1.3rem}
+.jar span.on{background:var(--leaf);animation:pop .5s}
+.g2head{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center}
+.g2head .stagebox{max-width:150px;border-radius:22px}
+@media(max-width:480px){.g2head{grid-template-columns:110px 1fr}.g2head .stagebox{max-width:110px}}
+
+.slots{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.slot{min-height:68px;border:3px dashed var(--line);border-radius:18px;padding:10px 14px;display:flex;gap:10px;align-items:center;background:var(--soft);text-align:left;width:100%;transition:background .15s,transform .15s}
+.slot .lab{flex:none;font-size:.72rem;font-weight:600;background:var(--ink);color:#fff;border-radius:10px;padding:2px 8px;max-width:9ch;text-align:center;line-height:1.25}
+body.hc .slot .lab{background:#000}
+.slot.full{border-style:solid;background:#fff}
+.slot.over{background:var(--sun);transform:scale(1.02)}
+.slot.lock{background:#E3F8EC;border-color:var(--leaf)}
+body.hc .slot.lock{background:#fff}
+.slot.lock::after{content:"✓";margin-left:auto;font-weight:800;color:var(--leaf);font-size:1.4rem}
+.slot.hl{background:var(--sun);transform:scale(1.02)}
+.pool{display:flex;flex-direction:column;gap:10px}
+.card{min-height:64px;border:3px solid var(--line);border-radius:18px;padding:10px 16px;background:#FFE9B0;text-align:left;font-weight:500;box-shadow:0 5px 0 var(--line);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+body.hc .card{background:#fff}
+.card.lifted{opacity:.35}
+.card.ghost{max-width:340px;background:#FFE9B0}
+
+.text{font-size:1.35rem;line-height:2.1;margin:14px 0;max-width:60ch}
+.w{display:inline;border:0;background:transparent;padding:2px 3px;border-radius:10px;font:inherit;font-weight:500;cursor:pointer;border-bottom:3px dotted rgba(27,42,65,.35)}
+.w:hover{background:var(--sun)}
+.w.found{background:var(--leaf);color:#fff;border-bottom-color:transparent}
+.w.found::after{content:" ✓";font-size:.8em}
+.w.hint{animation:pulse 1s 3}
+.chipc{display:inline-block;background:var(--soft);border:3px solid var(--line);border-radius:99px;padding:2px 14px;font-weight:600}
+
+.end{text-align:center}
+.end .big{font-size:3.4rem;letter-spacing:8px;color:var(--sun);-webkit-text-stroke:2px var(--ink);margin:4px 0}
+
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes pulse{0%,100%{background:transparent}50%{background:var(--sun)}}
+@keyframes pulseBtn{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes bpop{to{transform:var(--t) scale(1.5);opacity:0}}
+@keyframes bnope{0%{opacity:1}100%{opacity:0;filter:grayscale(1)}}
+body.still *,body.still *::before,body.still *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<canvas id="bg" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<main class="app">
+  <div class="bar">
+    <h1 class="brand">Petualangan Kata</h1>
+    <div class="tools" role="group" aria-label="Pengaturan bermain">
+      <button class="tool" id="tMusic" aria-pressed="false">Musik: mati</button>
+      <button class="tool" id="tVoice" aria-pressed="true">Suara bacaan: hidup</button>
+      <button class="tool" id="tBig" aria-pressed="false">Huruf besar</button>
+      <button class="tool" id="tHc" aria-pressed="false">Kontras tinggi</button>
+      <button class="tool" id="tMove" aria-pressed="true">Animasi: hidup</button>
+    </div>
+  </div>
+  <section class="panel guide" aria-live="polite">
+    <div class="mascot" id="mascot" role="img" aria-label="Bimo si panda 3D"></div>
+    <div class="bubble" id="say">Halo! Aku Bimo. Ayo belajar menggambarkan benda dengan kata-kata.</div>
+  </section>
+  <section class="panel" id="view"></section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var store={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+var shuffle=function(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a};
+var esc=function(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var S={music:false,voice:true,move:true,hc:false};
+var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(RM)S.move=false;
+var say=function(t){$('#say').textContent=t};
+
+/* ================= MATERI ================= */
+var Q=[
+ {o:'apel',nm:'apel',k:'look',btn:'Lihat apelnya!',sn:'mata',snd:'warm',hi:'Wah, apelnya mengilap! Bagaimana warnanya?',a:'Apel itu berwarna ',b:'.',ok:'merah',bad:['bising','pahit'],why:'"Merah" menjelaskan warna apel. Kata yang menjelaskan sifat benda disebut kata sifat.'},
+ {o:'apel',nm:'apel',k:'taste',btn:'Gigit apelnya!',sn:'lidah',snd:'crunch',hi:'Kres! Enak sekali. Bagaimana rasanya?',a:'Rasa apel itu ',b:'.',ok:'manis',bad:['nyaring','kasar'],why:'"Manis" menjelaskan rasa apel yang kita rasakan dengan lidah.'},
+ {o:'bunga',nm:'bunga',k:'smell',btn:'Cium bunganya!',sn:'hidung',snd:'sniff',hi:'Hirup pelan-pelan... Bagaimana baunya?',a:'Bunga itu berbau ',b:'.',ok:'harum',bad:['asin','keras'],why:'"Harum" menjelaskan bau bunga yang kita cium dengan hidung.'},
+ {o:'lonceng',nm:'lonceng',k:'hear',btn:'Bunyikan loncengnya!',sn:'telinga',snd:'bell',hi:'Dengarkan baik-baik! Bagaimana bunyinya?',a:'Bunyi lonceng itu ',b:'.',ok:'nyaring',bad:['wangi','hangat'],why:'"Nyaring" menjelaskan bunyi yang kita dengar dengan telinga.'},
+ {o:'es',nm:'es batu',k:'touch',btn:'Pegang es batunya!',sn:'tangan',snd:'ice',hi:'Brrr! Bagaimana rasanya di tanganmu?',a:'Es batu terasa ',b:' di tangan.',ok:'dingin',bad:['manis','merdu'],why:'"Dingin" menjelaskan rasa pada kulit saat menyentuh es.'},
+ {o:'kucing',nm:'kucing',k:'touch',btn:'Elus kucingnya!',sn:'tangan',snd:'purr',hi:'Rrrr... kucingnya senang! Bulunya bagaimana?',a:'Bulu kucing itu terasa ',b:'.',ok:'lembut',bad:['pahit','bising'],why:'"Lembut" menjelaskan bulu yang terasa halus saat disentuh.'},
+ {o:'matahari',nm:'matahari',k:'look',btn:'Lihat mataharinya!',sn:'mata',snd:'warm',hi:'Silau! Bagaimana sinarnya?',a:'Matahari bersinar ',b:' di langit.',ok:'terang',bad:['dingin','asam'],why:'"Terang" menjelaskan cahaya matahari yang kita lihat.'}
+];
+var R2=[
+ {o:'matahari',nm:'matahari',ok:['terang','panas','bulat','kuning','hangat'],bad:['dingin','bising','asin','pahit','licin','beku']},
+ {o:'es',nm:'es batu',ok:['dingin','keras','licin','bening','beku'],bad:['panas','harum','bising','pahit','manis','hangat']},
+ {o:'bunga',nm:'bunga',ok:['harum','cantik','indah','wangi','segar'],bad:['bising','pahit','keras','asin','dingin','kasar']}
+];
+var LAB=['Kalimat pembuka','Kalimat penjelas','Kalimat penjelas','Kalimat penutup'];
+var P=[
+ {t:'Apel Merahku',s:['Apel di mejaku berwarna merah mengilap.','Bentuknya bulat dan kulitnya halus.','Rasanya manis dan segar saat dimakan.','Aku sangat suka apel merah itu.']},
+ {t:'Kucingku',s:['Kucingku bernama Mimi.','Bulunya putih, lembut, dan tebal.','Matanya bulat dan berwarna biru.','Aku sayang pada Mimi si kucing manis.']},
+ {t:'Taman Pagi',s:['Taman di dekat rumahku indah sekali.','Bunga-bunganya berwarna-warni dan harum.','Udaranya sejuk dan burung berkicau merdu.','Aku senang bermain di taman itu.']}
+];
+var D=[
+ {t:'Pantai',x:'Pantai itu sangat luas. Pasirnya putih dan halus. Ombaknya besar dan berbunyi nyaring. Airnya biru dan dingin. Aku gembira bermain di sana.',adj:['luas','putih','halus','besar','nyaring','biru','dingin','gembira']},
+ {t:'Kamarku',x:'Kamarku kecil dan rapi. Dindingnya berwarna hijau muda. Kasurku empuk dan hangat. Lampunya terang.',adj:['kecil','rapi','hijau','muda','empuk','hangat','terang']}
+];
+var ICON={
+ look:'<svg viewBox="0 0 24 24"><path d="M2 12C5 6 9 4 12 4s7 2 10 8c-3 6-7 8-10 8S5 18 2 12Z" fill="#fff" stroke="#1B2A41" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="#5B3FC4"/><circle cx="13.3" cy="10.7" r="1.3" fill="#fff"/></svg>',
+ hear:'<svg viewBox="0 0 24 24"><path d="M8 21c-2 0-3.500-1.200-3.500-3.200 0-2 2-3 2.500-5C7.500 8 10 4 13.500 4c3.500 0 5.500 3 5.500 6 0 4-4 5-4 8 0 2-2 3-4 2.300" fill="#FFD0A8" stroke="#1B2A41" stroke-width="1.6" stroke-linecap="round"/><path d="M10.500 9.500c0-1.500 1-2.500 2.500-2.500s2.500 1 2.500 2.500-2 2.500-2.500 4" fill="none" stroke="#1B2A41" stroke-width="1.6" stroke-linecap="round"/></svg>',
+ smell:'<svg viewBox="0 0 24 24"><path d="M12 3c0 7 0 9 4 13 1 1.500 0 4-4 4s-5-2.500-4-4c4-4 4-6 4-13Z" fill="#FFD0A8" stroke="#1B2A41" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9.800" cy="17.200" r="1" fill="#1B2A41"/><circle cx="14.200" cy="17.200" r="1" fill="#1B2A41"/></svg>',
+ taste:'<svg viewBox="0 0 24 24"><path d="M3 9c5 3 13 3 18 0 0 6-4 11-9 11S3 15 3 9Z" fill="#E8506B" stroke="#1B2A41" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 14.500c1 3.500 5 3.500 6 0" fill="#FF9FB0" stroke="#1B2A41" stroke-width="1.4"/></svg>',
+ touch:'<svg viewBox="0 0 24 24"><path d="M8 21c-3-2-4-5-4-8V8a1.500 1.500 0 0 1 3 0v3V5a1.500 1.500 0 0 1 3 0v6V4a1.500 1.500 0 0 1 3 0v7V6a1.500 1.500 0 0 1 3 0v9c0 3-2 6-5 6Z" fill="#FFD0A8" stroke="#1B2A41" stroke-width="1.6" stroke-linejoin="round"/></svg>'
+};
+
+/* ================= AUDIO ================= */
+var AC,master,noiseBuf,musTimer,stepN=0,nextT=0,track=null,curTrack='home';
+function ctx(){
+  if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+    AC=new C();var comp=AC.createDynamicsCompressor();master=AC.createGain();master.gain.value=.7;master.connect(comp);comp.connect(AC.destination);
+    noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);var d=noiseBuf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  if(AC.state==='suspended')AC.resume();return AC;
+}
+function mtof(m){return 440*Math.pow(2,(m-69)/12)}
+function tone(f,t,d,type,v,to){
+  var o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.05);
+}
+function noise(t,d,v,hp,lp){
+  var s=AC.createBufferSource();s.buffer=noiseBuf;var g=AC.createGain(),f=AC.createBiquadFilter();
+  f.type=lp?'lowpass':'highpass';f.frequency.value=lp||hp||1000;
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  s.connect(f);f.connect(g);g.connect(master);s.start(t,Math.random()*.5);s.stop(t+d+.02);
+}
+function kick(t){tone(150,t,.16,'sine',.55,40)}
+function snare(t){noise(t,.13,.22,1500);tone(200,t,.08,'triangle',.14)}
+function hat(t,v){noise(t,.035,v,8000)}
+var A=[76,0,79,76,0,72,76,0, 74,0,79,74,0,71,74,0, 72,0,76,72,0,69,72,76, 77,0,81,79,0,77,76,0];
+var B=[72,76,79,0,79,76,72,0, 71,74,79,0,79,74,71,0, 69,72,76,0,76,72,69,0, 72,77,81,0,79,77,76,74];
+var C=[76,0,0,76,0,72,0,0, 74,0,0,74,0,71,0,0, 72,0,0,72,0,69,0,0, 77,0,76,0,74,0,72,0];
+var TR={
+ home:{bpm:112,mel:A,kick:1,snare:1,hat:1,lead:'square'},
+ play:{bpm:120,mel:A,kick:1,snare:1,hat:1,lead:'square'},
+ fast:{bpm:134,mel:B,kick:1,snare:1,hat:1,lead:'square'},
+ calm:{bpm:92,mel:A,kick:0,snare:0,hat:1,lead:'triangle'},
+ sneak:{bpm:106,mel:C,kick:0,snare:0,hat:1,lead:'sine'}
+};
+var ROOT=[48,43,45,41],TRI=[[60,64,67],[59,62,67],[60,64,69],[60,65,69]],BASSOFF={0:0,2:0,3:12,4:7,6:0,7:12};
+function sched(){
+  if(!S.music||!AC||!track)return;
+  var sd=60/track.bpm/2;
+  while(nextT<AC.currentTime+.45){
+    var bar=Math.floor(stepN/8)%4,i=stepN%8,t=nextT;
+    if(track.kick&&(i===0||i===4))kick(t);
+    if(track.snare&&(i===2||i===6))snare(t);
+    if(track.hat)hat(t,i%2?.07:.04);
+    if(BASSOFF[i]!==undefined)tone(mtof(ROOT[bar]+BASSOFF[i]),t,sd*1.8,'triangle',track.kick?.2:.13);
+    if(track.kick&&i%2===1)TRI[bar].forEach(function(n){tone(mtof(n),t,sd*.8,'triangle',.035)});
+    var m=track.mel[stepN%32];
+    if(m){tone(mtof(m),t,sd*1.6,track.lead,track.lead==='square'?.03:.08);tone(mtof(m+12),t,sd*.9,'sine',.02)}
+    nextT+=sd;stepN++;
+  }
+  musTimer=setTimeout(sched,100);
+}
+function setTrack(n){curTrack=n;track=TR[n];if(AC&&S.music){stepN=0;nextT=AC.currentTime+.08}}
+function setTool(id,on,txt){var b=$(id);b.setAttribute('aria-pressed',on);if(txt)b.textContent=txt}
+function setMusic(on){
+  S.music=on;setTool('#tMusic',on,'Musik: '+(on?'hidup':'mati'));
+  clearTimeout(musTimer);
+  if(on){if(!ctx()){S.music=false;return}track=TR[curTrack];stepN=0;nextT=AC.currentTime+.08;sched()}
+}
+function bell(t){[1,2.76,5.4,8.93].forEach(function(r,i){tone(523.25*r,t,1.6/(i+1)+.3,'sine',.16/(i+1))})}
+var SND={
+ good:function(t){[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,t+i*.08,.35,'triangle',.13)})},
+ try:function(t){tone(392,t,.25,'sine',.1);tone(330,t+.14,.35,'sine',.1)},
+ win:function(t){[523.25,659.25,783.99,659.25,783.99,1046.5,1318.5].forEach(function(f,i){tone(f,t+i*.11,.45,'triangle',.13)})},
+ pop:function(t){tone(600,t,.1,'sine',.1,900)},
+ bell:function(t){bell(t)},
+ crunch:function(t){noise(t,.07,.4,0,1800);noise(t+.12,.09,.4,0,1400)},
+ sniff:function(t){noise(t,.25,.12,400);noise(t+.3,.3,.12,300);tone(300,t,.5,'sine',.03,500)},
+ ice:function(t){[2400,3100,2700,3600].forEach(function(f,i){tone(f,t+i*.07,.25,'sine',.06)})},
+ purr:function(t){var o=AC.createOscillator(),g=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain(),f=AC.createBiquadFilter();
+   o.type='sawtooth';o.frequency.value=62;f.type='lowpass';f.frequency.value=260;l.frequency.value=24;lg.gain.value=.05;g.gain.value=.06;
+   l.connect(lg);lg.connect(g.gain);o.connect(f);f.connect(g);g.connect(master);g.gain.setValueAtTime(.06,t);o.start(t);l.start(t);o.stop(t+1.4);l.stop(t+1.4);
+   tone(700,t+.1,.4,'sine',.05,520)},
+ warm:function(t){[261.63,329.63,392,523.25].forEach(function(f){tone(f,t,1.2,'sine',.07)})}
+};
+function sfx(k){if(!ctx())return;(SND[k]||SND.pop)(AC.currentTime+.01)}
+
+/* ================= 3D ================= */
+var GL=false,bgR,bgS,bgC,mR,mS,mC,mOwl,stage={},bgDirty=true,ptr={x:0,y:0},clock=null;
+function M(c,r,m,e){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.45:r,metalness:m||0,emissive:e||0x000000})}
+function mesh(geo,mat,x,y,z){var m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);return m}
+function sph(r,mat,x,y,z,sx,sy,sz){var m=mesh(new THREE.SphereGeometry(r,28,20),mat,x,y,z);if(sx)m.scale.set(sx,sy,sz);return m}
+try{
+  if(typeof THREE==='undefined')throw 0;
+  var tc=document.createElement('canvas');if(!(tc.getContext('webgl')||tc.getContext('experimental-webgl')))throw 0;
+  GL=true;clock=new THREE.Clock();
+}catch(e){GL=false;document.body.classList.add('nogl')}
+window.addEventListener('pointermove',function(e){ptr.x=e.clientX/window.innerWidth*2-1;ptr.y=-(e.clientY/window.innerHeight*2-1)});
+
+/* ---- latar 3D ---- */
+function hh(x,z,k){return Math.sin(x*.18+k)*1.6+Math.sin(x*.07+k*2)*2.4+Math.cos(z*.2)*.5}
+var clouds=[],balloons=[],flies=[],sunG,sunRays,bgCam;
+function initBg(){
+  bgC=$('#bg');bgR=new THREE.WebGLRenderer({canvas:bgC,antialias:true,powerPreference:'low-power'});
+  bgR.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+  bgS=new THREE.Scene();
+  var c=document.createElement('canvas');c.width=4;c.height=256;var g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);
+  gr.addColorStop(0,'#5BB8F5');gr.addColorStop(.55,'#BDE6FF');gr.addColorStop(1,'#FFF2CF');g.fillStyle=gr;g.fillRect(0,0,4,256);
+  bgS.background=new THREE.CanvasTexture(c);bgS.fog=new THREE.Fog(0xcdeeff,26,80);
+  bgCam=new THREE.PerspectiveCamera(50,1,.1,200);bgCam.position.set(0,3.2,14);
+  bgS.add(new THREE.HemisphereLight(0xffffff,0x6bbf6a,.95));
+  var dl=new THREE.DirectionalLight(0xfff2d0,.9);dl.position.set(8,14,10);bgS.add(dl);
+  [[1,0xa4dd7a,-4,-6,1],[3,0x7fcf8e,-3,-22,1.7]].forEach(function(h){
+    var geo=new THREE.PlaneGeometry(110,30,80,20);geo.rotateX(-Math.PI/2);var p=geo.attributes.position;
+    for(var i=0;i<p.count;i++)p.setY(i,hh(p.getX(i),p.getZ(i),h[0])*h[4]);geo.computeVertexNormals();
+    bgS.add(mesh(geo,M(h[1],.9),0,h[2],h[3]));
+  });
+  var i,x,z,tr;
+  for(i=0;i<16;i++){
+    x=(Math.random()<.5?-1:1)*(7+Math.random()*22);z=-12+Math.random()*9;
+    tr=new THREE.Group();tr.add(mesh(new THREE.CylinderGeometry(.18,.26,1.4,8),M(0x8b5a2b,.9),0,.7,0));
+    tr.add(mesh(new THREE.ConeGeometry(1.1,2.2,10),M(0x2e9c5b,.8),0,2.2,0));tr.add(mesh(new THREE.ConeGeometry(.85,1.8,10),M(0x37b169,.8),0,3.2,0));
+    var s=.8+Math.random()*.8;tr.scale.set(s,s,s);tr.position.set(x,-4+hh(x,z+6,1)-.1,z-6+6);bgS.add(tr);
+  }
+  var fc=[0xff6f9c,0xffd23c,0xffffff,0x8e7bff,0xff9f1c];
+  for(i=0;i<46;i++){
+    x=-30+Math.random()*60;z=-12+Math.random()*10;var f=new THREE.Group();
+    f.add(mesh(new THREE.CylinderGeometry(.03,.03,.5,5),M(0x2e9c5b),0,.25,0));f.add(sph(.2,M(fc[i%5],.5),0,.55,0,1,.6,1));f.add(sph(.08,M(0xffe066),0,.6,0));
+    f.position.set(x,-4+hh(x,z+6,1)-.05,z-6+6);bgS.add(f);
+  }
+  sunG=new THREE.Group();sunG.add(sph(3,new THREE.MeshBasicMaterial({color:0xffdc4a})));
+  sunG.add(sph(4.4,new THREE.MeshBasicMaterial({color:0xfff2a0,transparent:true,opacity:.28})));
+  sunRays=new THREE.Group();for(i=0;i<12;i++){var r=mesh(new THREE.ConeGeometry(.35,2.2,6),new THREE.MeshBasicMaterial({color:0xffc233}));r.position.set(Math.cos(i/12*6.283)*5.2,Math.sin(i/12*6.283)*5.2,0);r.rotation.z=i/12*6.283-Math.PI/2;sunRays.add(r)}
+  sunG.add(sunRays);sunG.position.set(12,10,-34);bgS.add(sunG);
+  var cm=new THREE.MeshLambertMaterial({color:0xffffff});
+  for(i=0;i<8;i++){
+    var cg=new THREE.Group();[[0,0,0,2],[2,.4,0,2.5],[4.2,0,0,2],[1.8,-.2,1.2,2],[-1.6,-.3,.4,1.6]].forEach(function(q){cg.add(sph(q[3],cm,q[0],q[1],q[2],1,.7,1))});
+    var cs=.7+Math.random()*.9;cg.scale.set(cs,cs,cs);cg.position.set(-50+Math.random()*100,7+Math.random()*8,-14-Math.random()*22);cg.userData.v=.5+Math.random()*1;clouds.push(cg);bgS.add(cg);
+  }
+  var bc=[0xff5c7a,0xffc83d,0x4fc3f7,0x8e7bff,0x2fd08b];
+  for(i=0;i<6;i++){
+    var bg2=new THREE.Group();bg2.add(sph(.8,M(bc[i%5],.25),0,.9,0,1,1.15,1));bg2.add(mesh(new THREE.CylinderGeometry(.01,.01,1.8,4),M(0x555555),0,-.6,0));
+    bg2.position.set(-16+Math.random()*32,-3+Math.random()*10,-5-Math.random()*8);bg2.userData={v:.7+Math.random()*.7,p:Math.random()*6};balloons.push(bg2);bgS.add(bg2);
+  }
+  var wc=[0xff7fa6,0xffc83d,0x8e7bff,0xff9f1c,0x4fc3f7,0xff5c7a];
+  for(i=0;i<6;i++){
+    var bf=new THREE.Group(),wm=new THREE.MeshBasicMaterial({color:wc[i],side:THREE.DoubleSide}),lg=new THREE.PlaneGeometry(.55,.7),rg=lg.clone();
+    lg.translate(-.28,0,0);rg.translate(.28,0,0);var L=mesh(lg,wm),Rr=mesh(rg,wm);bf.add(L,Rr,mesh(new THREE.CylinderGeometry(.04,.04,.5,5),M(0x1b2a41)));
+    bf.userData={L:L,R:Rr,cx:-10+Math.random()*20,cy:1+Math.random()*5,p:Math.random()*6};bf.rotation.x=.9;flies.push(bf);bgS.add(bf);
+  }
+  bgFit();
+}
+function bgFit(){
+  if(!GL)return;var w=window.innerWidth,h=window.innerHeight;bgR.setSize(w,h,false);bgCam.aspect=w/h;bgCam.updateProjectionMatrix();
+  var hw=Math.tan(25*Math.PI/180)*44*(w/h);sunG.position.x=Math.min(12,hw*.62);bgDirty=true;
+}
+function bgTick(dt,t){
+  clouds.forEach(function(c){c.position.x+=c.userData.v*dt;if(c.position.x>60)c.position.x=-60});
+  balloons.forEach(function(b){b.position.y+=b.userData.v*dt;b.position.x+=Math.sin(t+b.userData.p)*.004;if(b.position.y>16)b.position.y=-6});
+  flies.forEach(function(f){var d=f.userData,fl=Math.abs(Math.sin(t*12+d.p));d.L.rotation.y=.2+fl*1.1;d.R.rotation.y=-.2-fl*1.1;
+    f.position.set(d.cx+Math.sin(t*.5+d.p)*5,d.cy+Math.sin(t*.9+d.p)*1.2,-1-Math.sin(d.p)*3)});
+  sunRays.rotation.z+=dt*.2;
+  bgCam.position.x+=((ptr.x*1.4)-bgCam.position.x)*.03;bgCam.position.y+=((3.2+ptr.y*.6)-bgCam.position.y)*.03;bgCam.lookAt(0,3,0);
+}
+
+/* ---- maskot 3D ---- */
+function initMascot(){
+  var host=$('#mascot');mC=document.createElement('canvas');host.appendChild(mC);
+  mR=new THREE.WebGLRenderer({canvas:mC,antialias:true,alpha:true});mR.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  mS=new THREE.Scene();mS.userData.cam=new THREE.PerspectiveCamera(32,150/170,.1,50);var cam=mS.userData.cam;cam.position.set(0,-.1,7.8);
+  mS.add(new THREE.HemisphereLight(0xffffff,0xffe0e8,1.05));var d1=new THREE.DirectionalLight(0xffffff,.8);d1.position.set(3,5,6);mS.add(d1);
+  var d2=new THREE.DirectionalLight(0xffb8d0,.45);d2.position.set(-4,2,-3);mS.add(d2);
+  var o=new THREE.Group(),wh=M(0xffffff,.75),bk=M(0x23262e,.55),ink=M(0x111418,.2),pink=M(0xff9fb5,.8),red=M(0xe8506b,.6),shine=M(0xffffff,.1);
+  var body=sph(.9,wh,0,-.78,0,1,1.05,.9);o.add(body);
+  o.add(sph(.55,M(0xfff3f6,.8),0,-.85,.5,1,1.1,.45));
+  o.add(sph(.95,wh,0,.75,0,1.12,1,1));
+  var eyes=[];
+  [-1,1].forEach(function(s){
+    o.add(sph(.34,bk,s*.84,1.5,0,1,1,.7));
+    o.add(sph(.17,pink,s*.84,1.5,.2,1,1,.4));
+    var pt=sph(.27,bk,s*.42,.82,.8,.82,1.18,.5);pt.rotation.z=s*.38;o.add(pt);
+    var eg=new THREE.Group();eg.position.set(s*.42,.86,.93);
+    eg.add(sph(.13,shine,0,0,0,1,1,.6));eg.add(sph(.085,ink,0,0,.05,1,1,.6));eg.add(sph(.035,shine,.03,.04,.1));
+    o.add(eg);eyes.push(eg);
+    o.add(sph(.14,pink,s*.72,.5,.7,1,.7,.5));
+    var arm=new THREE.Group();arm.position.set(s*.86,-.25,.15);arm.add(sph(.3,bk,s*.06,-.35,0,.75,1.5,.8));o.add(arm);o.userData['w'+s]=arm;
+    o.add(sph(.38,bk,s*.5,-1.55,.4,1,.8,1.15));
+  });
+  o.add(sph(.13,ink,0,.58,.97,1.25,.8,.8));
+  var sm=mesh(new THREE.TorusGeometry(.1,.025,6,14,Math.PI),ink,0,.5,.97);sm.rotation.z=Math.PI;o.add(sm);
+  var sc=mesh(new THREE.TorusGeometry(.72,.15,12,32),red,0,-.14,0);sc.rotation.x=Math.PI/2+.1;sc.scale.set(1,1,.9);o.add(sc);
+  o.add(sph(.2,red,.45,-.38,.62));
+  var tail=mesh(new THREE.CylinderGeometry(.12,.08,.5,8),red,.5,-.7,.62);tail.rotation.z=.2;o.add(tail);
+  o.userData.eyes=eyes;o.userData.body=body;mS.add(o);mOwl=o;mOwl.userData.fx={k:'',t:0};mOwl.userData.vy=0;
+  mFit();
+}
+function mFit(){if(!GL)return;var w=mC.parentNode.clientWidth,h=mC.parentNode.clientHeight;if(w&&(mC._w!==w||mC._h!==h)){mC._w=w;mC._h=h;mR.setSize(w,h,false);mS.userData.cam.aspect=w/h;mS.userData.cam.updateProjectionMatrix()}}
+var mascot={act:function(k){if(!mOwl)return;mOwl.userData.fx={k:k,t:0};if(k==='jump')mOwl.userData.vy=3.4}};
+function mTick(dt,t){
+  mFit();var o=mOwl,u=o.userData,idle=S.move?t:0;
+  var fx=u.fx,x=0,rz=0,wf=Math.sin(idle*1.6)*.06,rotYextra=0;
+  u.vy-=9*dt;o.position.y+=u.vy*dt;var base=Math.sin(idle*2)*.06;if(o.position.y<base&&u.vy<0){o.position.y=base;u.vy=0}
+  if(fx.k){fx.t+=dt;var p=fx.t/.9;if(p>=1)fx.k='';else{
+    if(fx.k==='jump')wf=Math.sin(fx.t*30)*.7;
+    if(fx.k==='shake')rotYextra=Math.sin(p*30)*.35*(1-p);
+    if(fx.k==='nod'){o.rotation.x=Math.sin(p*Math.PI*2)*.25}
+  }}
+  var ty=ptr.x*.5+rotYextra,tx=-ptr.y*.25;
+  o.rotation.y+=(ty-o.rotation.y)*.12;if(fx.k!=='nod')o.rotation.x+=(tx-o.rotation.x)*.12;
+  o.userData.body.scale.y=1.05+Math.sin(idle*2.2)*.012;
+  var bl=(idle%4.2)>4.05?.1:1;u.eyes.forEach(function(e){e.scale.y+=(bl-e.scale.y)*.5});
+  o.userData.w1.rotation.z=-.1-wf;o.userData['w-1'].rotation.z=.1+wf;
+  mR.render(mS,mS.userData.cam);
+}
+
+/* ---- panggung benda 3D ---- */
+var BUILD={
+ apel:function(){var g=new THREE.Group(),geo=new THREE.SphereGeometry(1,40,28),p=geo.attributes.position;
+  for(var i=0;i<p.count;i++){var x=p.getX(i),y=p.getY(i),z=p.getZ(i),d=x*x+z*z;if(y>0)y-=.3*Math.exp(-d*7);else y+=.12*Math.exp(-d*9);p.setY(i,y*.92)}
+  geo.computeVertexNormals();g.add(mesh(geo,M(0xe0243c,.25),0,1.05,0));
+  var st=mesh(new THREE.CylinderGeometry(.05,.07,.5,8),M(0x6e4a2e,.8),.05,1.9,0);st.rotation.z=.25;g.add(st);
+  var lf=sph(.32,M(0x2fa36b,.6),.4,2.0,0,1,.14,.55);lf.rotation.z=.4;g.add(lf);return g},
+ bunga:function(){var g=new THREE.Group();g.add(mesh(new THREE.CylinderGeometry(.07,.09,1.9,10),M(0x1f9a63,.7),0,.95,0));
+  [[-1,.7],[1,1.1]].forEach(function(l){var m=sph(.4,M(0x2fa36b,.6),l[0]*.4,l[1],0,1,.15,.55);m.rotation.z=l[0]*.5;g.add(m)});
+  var h=new THREE.Group();h.position.y=2;h.rotation.x=-.45;
+  for(var k=0;k<8;k++){var a=k/8*6.283,pt=sph(.4,M(0xff6f9c,.5),Math.cos(a)*.66,Math.sin(a)*.66,0,.72,1.5,.35);pt.rotation.z=a-Math.PI/2;h.add(pt)}
+  for(var k2=0;k2<8;k2++){var a2=(k2+.5)/8*6.283,p2=sph(.32,M(0xff9cbc,.5),Math.cos(a2)*.42,Math.sin(a2)*.42,.08,.7,1.4,.35);p2.rotation.z=a2-Math.PI/2;h.add(p2)}
+  h.add(sph(.3,M(0xffd23c,.5),0,0,.12));g.add(h);return g},
+ lonceng:function(){var g=new THREE.Group(),pts=[[.02,2.1],[.25,2.05],[.5,1.8],[.7,1.3],[.85,.7],[1,.2],[1.25,-.2],[1.42,-.35],[1.3,-.45],[1.15,-.38],[.02,-.3]].map(function(a){return new THREE.Vector2(a[0],a[1])});
+  var gm=M(0xffc21a,.25,.4,0x2a1a00);gm.side=THREE.DoubleSide;var bl=mesh(new THREE.LatheGeometry(pts,36),gm,0,.7,0);bl.name='bell';g.add(bl);
+  var cl=sph(.26,M(0xb8860b,.3,.4),0,.35,0);cl.name='clap';g.add(cl);g.add(mesh(new THREE.TorusGeometry(.22,.07,10,20),gm,0,2.95,0));g.scale.set(.85,.85,.85);return g},
+ es:function(){var g=new THREE.Group();
+  g.add(mesh(new THREE.BoxGeometry(1.7,1.7,1.7),new THREE.MeshPhysicalMaterial({color:0xa9e3ff,transparent:true,opacity:.72,roughness:.06,clearcoat:1,clearcoatRoughness:.05}),0,1,0));
+  g.add(mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.45,roughness:.3}),.1,1,0));
+  g.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.7,1.7,1.7)),new THREE.LineBasicMaterial({color:0xffffff})).translateY(1));
+  g.rotation.y=.5;var sp=[];for(var i=0;i<5;i++){var s=mesh(new THREE.OctahedronGeometry(.1),new THREE.MeshBasicMaterial({color:0xffffff}));s.userData.p=i*1.3;sp.push(s);g.add(s)}
+  g.userData.upd=function(t){sp.forEach(function(s){s.position.set(Math.cos(t+s.userData.p)*1.5,1+Math.sin(t*1.7+s.userData.p)*.9,Math.sin(t+s.userData.p)*1.5);s.rotation.y=t*3})};return g},
+ kucing:function(){var g=new THREE.Group(),fur=M(0xf4a954,.8),dk=M(0xd98a3a,.8),pk=M(0xff9fb0,.6),ink=M(0x1b2a41,.2);
+  g.add(sph(.95,fur,0,.95,0,1,1.1,.95));g.add(sph(.6,M(0xffe3bd,.8),0,.8,.5,1,1.1,.5));
+  g.add(sph(.9,fur,0,2.15,.05,1.1,.95,1));
+  [-1,1].forEach(function(s){
+    var e=mesh(new THREE.ConeGeometry(.33,.65,4),fur,s*.62,2.85,0);e.rotation.z=-s*.28;g.add(e);var ei=mesh(new THREE.ConeGeometry(.17,.4,4),pk,s*.62,2.82,.1);ei.rotation.z=-s*.28;g.add(ei);
+    var ey=new THREE.Group();ey.position.set(s*.38,2.25,.84);ey.add(sph(.2,ink,0,0,0,1,1.2,.5));ey.add(sph(.07,M(0xffffff,.1),.05,.07,.12));g.add(ey);g.userData['e'+s]=ey;
+    for(var k=0;k<3;k++){var w=mesh(new THREE.CylinderGeometry(.015,.015,.8,4),M(0xffffff),s*.75,2.0-k*.07,.8);w.rotation.z=Math.PI/2+s*(k-1)*.15;g.add(w)}
+    g.add(sph(.2,fur,s*.4,.12,.75,1,.7,1.3));
+    var st=sph(.08,dk,s*.25,2.8-.05,.78,.6,2,.4);g.add(st);
+  });
+  g.add(sph(.1,pk,0,2.0,.93,1.3,.9,.8));
+  var tail=new THREE.Group();tail.position.set(.7,.5,-.5);var tm=mesh(new THREE.TorusGeometry(.7,.17,10,24,Math.PI*1.1),fur,0,0,0);tm.rotation.z=Math.PI*.1;tail.add(tm);g.add(tail);
+  g.userData.upd=function(t){tail.rotation.y=Math.sin(t*2.2)*.5;tail.rotation.z=Math.sin(t*1.4)*.15};return g},
+ matahari:function(){var g=new THREE.Group(),y=M(0xffd23c,.45,0,0xff9a00);y.emissiveIntensity=.55;
+  var c=new THREE.Group();c.position.y=1.35;c.add(sph(1.1,y));
+  var rays=new THREE.Group();for(var i=0;i<12;i++){var a=i/12*6.283,r=mesh(new THREE.ConeGeometry(.2,.7,8),M(0xffb020,.5,0,0xff8a00));r.position.set(Math.cos(a)*1.55,Math.sin(a)*1.55,0);r.rotation.z=a-Math.PI/2;rays.add(r)}c.add(rays);
+  [-1,1].forEach(function(s){c.add(sph(.11,M(0x1b2a41,.2),s*.38,.2,1.02));c.add(sph(.2,M(0xff9fb0,.8),s*.62,-.15,.88,1,.7,.5))});
+  var sm=mesh(new THREE.TorusGeometry(.36,.06,8,20,Math.PI),M(0x1b2a41,.3),0,-.12,1.03);sm.rotation.z=Math.PI;c.add(sm);
+  g.add(c);g.userData.upd=function(t){rays.rotation.z=t*.5};return g}
+};
+var OBJCOL={apel:0xff4d5e,bunga:0xff8fb5,lonceng:0xffd23c,es:0x9fe0ff,kucing:0xffc178,matahari:0xffe14a};
+function initStage(){
+  var c=document.createElement('canvas');stage.canvas=c;
+  stage.r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});stage.r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  stage.s=new THREE.Scene();stage.cam=new THREE.PerspectiveCamera(38,1,.1,50);stage.cam.position.set(0,2.2,7.2);stage.cam.lookAt(0,1.1,0);
+  stage.s.add(new THREE.HemisphereLight(0xffffff,0xbfd8ff,1));var dl=new THREE.DirectionalLight(0xffffff,.85);dl.position.set(3,6,5);stage.s.add(dl);
+  var rl=new THREE.DirectionalLight(0xffd0a0,.5);rl.position.set(-4,2,-4);stage.s.add(rl);
+  var pf=mesh(new THREE.CylinderGeometry(1.9,2,.2,48),M(0xffffff,.5),0,-.1,0);stage.s.add(pf);
+  var ring=mesh(new THREE.TorusGeometry(1.92,.07,10,48),M(0x5b3fc4,.4),0,.0,0);ring.rotation.x=Math.PI/2;stage.s.add(ring);
+  stage.rot=0;stage.drag=false;stage.parts=[];stage.fx={k:'',t:0};stage.obj=null;
+  var sx,moved=false;
+  c.addEventListener('pointerdown',function(e){stage.drag=true;moved=false;sx=e.clientX;c.setPointerCapture(e.pointerId);c.style.cursor='grabbing'});
+  c.addEventListener('pointermove',function(e){if(!stage.drag)return;var dx=e.clientX-sx;if(Math.abs(dx)>3)moved=true;stage.rot+=dx*.012;sx=e.clientX});
+  c.addEventListener('pointerup',function(e){stage.drag=false;c.style.cursor='grab';if(!moved){stage.react('touch');sfx('pop');mascot.act('nod')}});
+}
+stage.setObj=function(k){
+  if(stage.obj)stage.s.remove(stage.obj);stage.key=k;stage.obj=BUILD[k]();stage.s.add(stage.obj);stage.base=stage.obj.rotation.y;stage.fx={k:'',t:0};
+};
+function particles(n,color,kind){
+  for(var i=0;i<n;i++){
+    var m=kind==='star'?mesh(new THREE.OctahedronGeometry(.1+Math.random()*.06),new THREE.MeshBasicMaterial({color:[0xffd23c,0xff7fa6,0x7be0ff,0x9bff8a][i%4]})):
+      mesh(new THREE.SphereGeometry(.12+Math.random()*.08,10,8),new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:.65}));
+    m.position.set((Math.random()-.5)*1.2,1+Math.random()*.8,(Math.random()-.5)*1.2);
+    m.userData={v:kind==='star'?new THREE.Vector3((Math.random()-.5)*3,2+Math.random()*3,(Math.random()-.5)*3):new THREE.Vector3((Math.random()-.5)*.4,.7+Math.random()*.6,(Math.random()-.5)*.4),life:0,max:kind==='star'?1.4:2,kind:kind};
+    stage.s.add(m);stage.parts.push(m);
+  }
+}
+stage.react=function(k){
+  if(!stage.obj)return;stage.fx={k:k,t:0};
+  if(k==='smell')particles(12,0xff9fc0,'puff');if(k==='good')particles(22,0,'star');
+  if(k==='taste')particles(6,0xff4d5e,'puff');
+};
+function sTick(dt,t){
+  var c=stage.canvas;if(!c.isConnected)return;
+  var w=c.clientWidth,h=c.clientHeight;if(w&&(c._w!==w||c._h!==h)){c._w=w;c._h=h;stage.r.setSize(w,h,false);stage.cam.aspect=w/h;stage.cam.updateProjectionMatrix()}
+  var o=stage.obj;if(!o)return;var idle=S.move?t:0;
+  if(!stage.drag&&S.move)stage.rot+=dt*.35;
+  var f=stage.fx,sc=1,rz=0,py=0,ry=0,sy=1;
+  if(f.k){f.t+=dt;var p=f.t/1.1;if(p>=1)f.k='';else{
+    if(f.k==='look'){sc=1+.22*Math.sin(p*Math.PI);ry=p*6.283}
+    else if(f.k==='hear'){rz=Math.sin(p*45)*.16*(1-p);sc=1+.04*Math.sin(p*40)}
+    else if(f.k==='taste'){sy=1-.22*Math.abs(Math.sin(p*9))*(1-p);sc=1/Math.sqrt(sy)}
+    else if(f.k==='touch'){rz=Math.sin(p*28)*.1*(1-p);sy=1-.12*Math.abs(Math.sin(p*14))*(1-p)}
+    else if(f.k==='smell'){rz=Math.sin(p*Math.PI)*.18}
+    else if(f.k==='good'){py=Math.abs(Math.sin(p*Math.PI*2))*.55*(1-p);sc=1+.12*Math.sin(p*Math.PI)}
+  }}
+  o.rotation.y=stage.rot+ry;o.rotation.z=rz;o.position.y=py;o.scale.set(sc,sc*sy,sc);
+  if(o.userData.upd)o.userData.upd(idle);
+  var bl=o.getObjectByName('bell');if(bl&&stage.key==='lonceng'){o.rotation.z=rz}
+  for(var i=stage.parts.length-1;i>=0;i--){var m=stage.parts[i],u=m.userData;u.life+=dt;
+    m.position.addScaledVector(u.v,dt);if(u.kind==='star'){u.v.y-=5*dt;m.rotation.y+=dt*6}else{m.position.x+=Math.sin(u.life*4)*.01;m.material.opacity=Math.max(0,.65*(1-u.life/u.max))}
+    if(u.life>u.max){stage.s.remove(m);stage.parts.splice(i,1)}}
+  stage.r.render(stage.s,stage.cam);
+}
+var mountStage=function(slot,key){
+  if(!GL){slot.innerHTML='<div class="nogl">'+key+'</div>';return null}
+  slot.appendChild(stage.canvas);stage.setObj(key);return stage;
+};
+
+if(GL){try{initBg();initMascot();initStage()}catch(e){GL=false;document.body.classList.add('nogl')}}
+if(!GL){$('#mascot').innerHTML='<svg viewBox="0 0 120 130"><circle cx="28" cy="26" r="14" fill="#23262E"/><circle cx="92" cy="26" r="14" fill="#23262E"/><ellipse cx="60" cy="96" rx="34" ry="30" fill="#fff" stroke="#1B2A41" stroke-width="3"/><ellipse cx="60" cy="52" rx="40" ry="34" fill="#fff" stroke="#1B2A41" stroke-width="3"/><ellipse cx="42" cy="50" rx="10" ry="13" fill="#23262E" transform="rotate(20 42 50)"/><ellipse cx="78" cy="50" rx="10" ry="13" fill="#23262E" transform="rotate(-20 78 50)"/><circle cx="43" cy="50" r="4" fill="#fff"/><circle cx="77" cy="50" r="4" fill="#fff"/><ellipse cx="60" cy="64" rx="6" ry="4" fill="#111418"/></svg>'}
+
+/* ---- konfeti 2D ---- */
+var fx=$('#fx'),fc=fx.getContext('2d'),conf=[],FW=0,FH=0;
+function fxFit(){var d=Math.min(window.devicePixelRatio||1,2);FW=window.innerWidth;FH=window.innerHeight;fx.width=FW*d;fx.height=FH*d;fc.setTransform(d,0,0,d,0,0)}
+function confetti(){
+  if(!S.move)return;var cs=['#FF7FA6','#FFC83D','#8E7BFF','#2FA36B','#4FC3F7','#FF9F1C'];
+  for(var i=0;i<120;i++)conf.push({x:FW/2+(Math.random()-.5)*FW*.5,y:FH*.3,vx:(Math.random()-.5)*10,vy:-Math.random()*9-2,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cs[i%6]});
+}
+function confTick(){
+  fc.clearRect(0,0,FW,FH);if(!conf.length)return;
+  conf.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.15;p.r+=p.vr;fc.save();fc.translate(p.x,p.y);fc.rotate(p.r);fc.fillStyle=p.c;fc.fillRect(-5,-3,10,6);fc.restore()});
+  conf=conf.filter(function(p){return p.y<FH+20});
+}
+function onResize(){fxFit();bgFit()}
+window.addEventListener('resize',onResize);fxFit();
+
+var T=0;
+function tick(){
+  requestAnimationFrame(tick);if(document.hidden)return;
+  var dt=GL?Math.min(clock.getDelta(),.05):.016;T+=dt;
+  if(GL){
+    if(!S.hc&&(S.move||bgDirty)){if(S.move)bgTick(dt,T);bgR.render(bgS,bgCam);bgDirty=false}
+    mTick(dt,T);sTick(dt,T);
+  }
+  confTick();
+}
+requestAnimationFrame(tick);
+
+/* ================= PENGATURAN ================= */
+function speak(t){
+  if(!S.voice||!('speechSynthesis' in window))return;
+  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='id-ID';u.rate=.88;u.pitch=1.1;speechSynthesis.speak(u)}catch(e){}
+}
+$('#tVoice').onclick=function(){S.voice=!S.voice;setTool('#tVoice',S.voice,'Suara bacaan: '+(S.voice?'hidup':'mati'));if(!S.voice&&window.speechSynthesis)speechSynthesis.cancel()};
+$('#tBig').onclick=function(){setTool('#tBig',document.body.classList.toggle('big'))};
+$('#tHc').onclick=function(){S.hc=document.body.classList.toggle('hc');setTool('#tHc',S.hc)};
+$('#tMove').onclick=function(){S.move=!S.move;document.body.classList.toggle('still',!S.move);setTool('#tMove',S.move,'Animasi: '+(S.move?'hidup':'mati'));bgDirty=true};
+$('#tMusic').onclick=function(){setMusic(!S.music)};
+if(RM){document.body.classList.add('still');setTool('#tMove',false,'Animasi: mati')}
+
+/* ================= SERET ================= */
+function dragify(el,targets,onDrop){
+  var sx,sy,ghost=null,moved=false,sup=false,hot=null;
+  function under(e){var ts=targets(),r;for(var i=0;i<ts.length;i++){r=ts[i].getBoundingClientRect();if(e.clientX>=r.left-12&&e.clientX<=r.right+12&&e.clientY>=r.top-12&&e.clientY<=r.bottom+12)return ts[i]}return null}
+  el.addEventListener('pointerdown',function(e){
+    if(el.getAttribute('aria-disabled')==='true')return;sx=e.clientX;sy=e.clientY;moved=false;try{el.setPointerCapture(e.pointerId)}catch(x){}
+  });
+  el.addEventListener('pointermove',function(e){
+    if(sx===undefined||(e.buttons===0&&e.pointerType==='mouse'))return;
+    if(!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)>9){moved=true;ghost=el.cloneNode(true);ghost.classList.add('ghost');document.body.appendChild(ghost);el.classList.add('lifted')}
+    if(moved){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';var h=under(e);if(h!==hot){if(hot)hot.classList.remove('over');hot=h;if(hot)hot.classList.add('over')}}
+  });
+  function end(e){
+    if(sx===undefined)return;sx=undefined;
+    if(moved){var h=under(e);if(hot)hot.classList.remove('over');hot=null;if(ghost){ghost.remove();ghost=null}el.classList.remove('lifted');sup=true;setTimeout(function(){sup=false},50);
+      if(h)onDrop(h,false);else sfx('pop')}
+  }
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  el.addEventListener('click',function(){if(sup){sup=false;return}onDrop(null,true)});
+}
+
+/* ================= TAMPILAN ================= */
+var view=$('#view'),cleanup=null,mistakes=0,stars=[0,0,0,0];
+try{var sv=JSON.parse(store.get('pk-stars2')||'[0,0,0,0]');if(sv&&sv.length===4)stars=sv}catch(e){}
+function saveStars(i,n){if(n>stars[i]){stars[i]=n;store.set('pk-stars2',JSON.stringify(stars))}}
+function starTxt(n){return '★★★'.slice(0,n)+'☆☆☆'.slice(0,3-n)}
+function dots(n,cur){var h='<div class="prog" role="img" aria-label="Soal '+(cur+1)+' dari '+n+'">';for(var i=0;i<n;i++)h+='<span class="dot '+(i<cur?'on':i===cur?'now':'')+'"></span>';return h+'</div>'}
+function el(h){if(cleanup){cleanup();cleanup=null}if(window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}view.innerHTML=h;window.scrollTo({top:0,behavior:S.move?'smooth':'auto'})}
+function head(title,n,cur){return '<div class="row" style="justify-content:space-between"><button class="btn alt" id="back" style="min-height:48px;padding:6px 16px">‹ Menu</button>'+dots(n,cur)+'</div><h2 style="margin-top:12px">'+title+'</h2>'}
+function bindBack(){$('#back').onclick=menu}
+function fbSet(cls,txt){var f=$('#fb');f.className='fb '+cls;f.textContent=txt}
+
+function menu(){
+  setTrack('home');say('Pilih permainan! Tidak ada batas waktu, jadi santai saja.');mascot.act('jump');
+  el('<h2>Ayo gambarkan dengan kata</h2><p class="lead">Paragraf deskripsi menggambarkan benda, hewan, atau tempat sehingga pembaca seakan-akan melihat, mendengar, dan merasakannya sendiri. Pilih satu petualangan.</p><div class="menu">'+
+  [['Jelajah Panca Indra','Colek, gigit, cium, dan bunyikan benda 3D, lalu seret kata sifat yang cocok.'],
+   ['Tangkap Kata','Tekan gelembung kata sifat yang pas untuk benda di layar.'],
+   ['Susun Paragraf','Seret kalimat ke tempatnya sampai paragraf deskripsi menjadi runtut.'],
+   ['Detektif Kata Sifat','Cari semua kata sifat yang bersembunyi di dalam paragraf.']].map(function(m,i){
+    return '<button class="lv" data-l="'+i+'"><span class="tag">Permainan '+(i+1)+'</span><b>'+m[0]+'</b><small>'+m[1]+'</small><span class="stars" aria-label="'+stars[i]+' dari 3 bintang">'+starTxt(stars[i])+'</span></button>'}).join('')+'</div>');
+  view.querySelectorAll('.lv').forEach(function(b){b.onclick=function(){ctx();sfx('pop');[g1,g2,g3,g4][+b.dataset.l](0)}});
+}
+function finish(li){
+  var n=Math.max(1,3-Math.floor(mistakes/3));saveStars(li,n);sfx('win');confetti();mascot.act('jump');setTrack('home');
+  say(n===3?'Luar biasa! Kamu hebat sekali!':'Kerja bagus! Kamu semakin pandai.');speak('Hebat! Kamu mendapat '+n+' bintang.');
+  el('<div class="end"><h2>Selesai! Hebat sekali</h2><div class="big" aria-label="'+n+' dari 3 bintang">'+starTxt(n)+'</div><p class="lead" style="margin:0 auto 18px">Kamu sudah belajar bahwa kata sifat membuat tulisan terasa hidup.</p><div class="row" style="justify-content:center"><button class="btn go" id="again">Main lagi</button><button class="btn alt" id="home">Kembali ke menu</button></div></div>');
+  $('#again').onclick=function(){[g1,g2,g3,g4][li](0)};$('#home').onclick=menu;
+}
+
+/* ---------- Permainan 1: Jelajah Panca Indra ---------- */
+function g1(i){
+  if(i===0)mistakes=0;if(i>=Q.length)return finish(0);
+  var q=Q[i];setTrack('play');
+  el(head('Jelajah Panca Indra',Q.length,i)+'<div class="play"><div><div class="stagebox" id="slot"></div><p class="cap">Geser untuk memutar. Colek bendanya!</p></div><div class="ctl" id="ctl"></div></div><div class="fb" id="fb" role="status" aria-live="polite">Kenali '+q.nm+' dengan '+q.sn+'mu.</div><div class="row" style="margin-top:12px"><button class="btn go" id="next" hidden>Lanjut ›</button></div>');
+  bindBack();mountStage($('#slot'),q.o);
+  say('Ayo kenali '+q.nm+'! Tekan tombol kuning yang berdenyut.');
+  var ctl=$('#ctl');
+  ctl.innerHTML='<span class="sense">Panca indra: '+q.sn+'</span><button class="senseBtn" id="sb">'+ICON[q.k]+'<span>'+q.btn+'</span></button>';
+  $('#sb').onclick=function(){
+    ctx();sfx(q.snd);if(stage.react&&GL)stage.react(q.k);mascot.act('nod');say(q.hi);speak(q.hi);
+    var opts=shuffle([q.ok].concat(q.bad));
+    ctl.innerHTML='<span class="sense">Panca indra: '+q.sn+'</span><p class="sent">'+esc(q.a)+'<span class="blank" id="bl">&nbsp;&nbsp;&nbsp;&nbsp;</span>'+esc(q.b)+'</p><div class="chips">'+opts.map(function(o){return '<button class="chip" data-w="'+o+'">'+o+'</button>'}).join('')+'</div><p class="cap" style="text-align:left">Seret kata ke kotak putus-putus atau ke bendanya. Kamu juga bisa menekan kata itu.</p>';
+    var done=false;
+    ctl.querySelectorAll('.chip').forEach(function(ch){
+      dragify(ch,function(){return [$('#bl'),$('#slot')]},function(){
+        if(done||ch.getAttribute('aria-disabled')==='true')return;
+        if(ch.dataset.w===q.ok){
+          done=true;var bl=$('#bl');bl.textContent=q.ok;bl.classList.add('ok');ch.style.visibility='hidden';
+          if(GL)stage.react('good');mascot.act('jump');sfx('good');confetti();say('Pintar! Kamu memilih kata yang tepat.');
+          fbSet('good','Benar! '+q.why);speak(q.a+q.ok+q.b);$('#next').hidden=false;$('#next').focus();
+        }else{
+          mistakes++;ch.setAttribute('aria-disabled','true');ch.classList.remove('shake');void ch.offsetWidth;ch.classList.add('shake');
+          mascot.act('shake');sfx('try');say('Tidak apa-apa. Coba kata yang lain, ya.');fbSet('try','Hampir! Pikirkan lagi apa yang kamu rasakan tadi, lalu coba kata yang lain.');
+        }
+      });
+    });
+  };
+  $('#next').onclick=function(){g1(i+1)};
+}
+
+/* ---------- Permainan 2: Tangkap Kata ---------- */
+function g2(i){
+  if(i===0)mistakes=0;if(i>=R2.length)return finish(1);
+  var r=R2[i],need=r.ok.length,got=[],live=[],running=true,spawnT=null,raf=null,last=0;setTrack('fast');
+  var jar='';for(var k=0;k<need;k++)jar+='<span aria-hidden="true">'+(k+1)+'</span>';
+  el(head('Tangkap Kata',R2.length,i)+'<div class="g2head"><div class="stagebox" id="slot"></div><div><p class="lead"><b>Tangkap '+need+' kata sifat</b> yang cocok untuk <b>'+r.nm+'</b>. Kata yang tidak cocok akan pecah sendiri.</p><div class="jar" id="jar" aria-live="polite" style="margin-top:8px">'+jar+'</div></div></div><div class="arena" id="arena"></div><div class="fb" id="fb" role="status" aria-live="polite">Tekan gelembung yang menggambarkan '+r.nm+'.</div><div class="row" style="margin-top:12px"><button class="btn go" id="next" hidden>Lanjut ›</button></div>');
+  bindBack();mountStage($('#slot'),r.o);say('Tangkap kata yang cocok untuk '+r.nm+'!');speak('Tangkap kata sifat untuk '+r.nm);
+  var ar=$('#arena'),cols=[['#FFD76A','#E8A400'],['#8EE6B0','#1F9A63'],['#C9BBFF','#5B3FC4'],['#FFB3C7','#D93A5B'],['#9FE3FF','#2A8FC4']];
+  function spawn(){
+    if(!running||live.length>=5)return;
+    var onscr=live.map(function(b){return b.w});
+    var rem=r.ok.filter(function(w){return got.indexOf(w)<0&&onscr.indexOf(w)<0});
+    var bads=r.bad.filter(function(w){return onscr.indexOf(w)<0});
+    var useOk=rem.length&&(Math.random()<.62||!bads.length);var pool=useOk?rem:bads;if(!pool.length)return;
+    var w=pool[Math.floor(Math.random()*pool.length)],c=cols[Math.floor(Math.random()*cols.length)];
+    var b=document.createElement('button');b.className='bub';b.textContent=w;b.style.setProperty('--bc',c[0]);b.style.setProperty('--bd',c[1]);
+    var W=ar.clientWidth,H=ar.clientHeight,bd={el:b,w:w,ok:useOk,x:8+Math.random()*(Math.max(10,W-124)),y:S.move?-20:60+Math.random()*(H-200),sp:34+Math.random()*26,ph:Math.random()*6,done:false};
+    b.onclick=function(){hit(bd)};ar.appendChild(b);live.push(bd);
+  }
+  function hit(bd){
+    if(bd.done||!running)return;bd.done=true;
+    if(bd.ok){
+      got.push(bd.w);bd.el.classList.add('pop');setTimeout(function(){bd.el.remove()},300);sfx('good');if(GL)stage.react('good');mascot.act('jump');
+      var sp=$('#jar').children[got.length-1];sp.className='on';sp.textContent='✓';say('Bagus! "'+bd.w+'" cocok untuk '+r.nm+'.');fbSet('good','"'+bd.w+'" adalah kata sifat untuk '+r.nm+'. Kamu sudah menangkap '+got.length+' dari '+need+'.');
+      if(got.length>=need){running=false;confetti();sfx('win');say('Semua kata sudah tertangkap! Hebat!');speak('Hebat! Semua kata sifat untuk '+r.nm+' sudah tertangkap.');live.forEach(function(b){if(!b.done){b.done=true;b.el.classList.add('pop')}});fbSet('good','Selesai! Kata-kata itu menggambarkan '+r.nm+': '+r.ok.join(', ')+'.');$('#next').hidden=false;$('#next').focus()}
+    }else{
+      mistakes++;bd.el.classList.add('nope');setTimeout(function(){bd.el.remove()},700);sfx('try');mascot.act('shake');say('Hmm, "'+bd.w+'" tidak cocok untuk '+r.nm+'. Tidak apa-apa!');fbSet('try','"'+bd.w+'" bukan sifat '+r.nm+'. Cari kata lain yang cocok.');
+    }
+    live=live.filter(function(b){return b!==bd});
+  }
+  function loop(ts){
+    raf=requestAnimationFrame(loop);var dt=last?Math.min((ts-last)/1000,.05):0;last=ts;if(!running&&!live.length)return;
+    var H=ar.clientHeight;
+    live.slice().forEach(function(b){
+      if(b.done)return;b.y+=b.sp*dt*(S.move?1:.0);var sw=S.move?Math.sin(ts/900+b.ph)*14:0;
+      b.el.style.transform='translate('+(b.x+sw)+'px,'+(H-b.y)+'px)';b.el.style.setProperty('--t','translate('+(b.x+sw)+'px,'+(H-b.y)+'px)');
+      if(b.y>H+120){b.done=true;b.el.remove();live=live.filter(function(z){return z!==b})}
+    });
+  }
+  spawnT=setInterval(spawn,S.move?1100:600);spawn();spawn();raf=requestAnimationFrame(loop);
+  cleanup=function(){running=false;clearInterval(spawnT);cancelAnimationFrame(raf)};
+  $('#next').onclick=function(){g2(i+1)};
+}
+
+/* ---------- Permainan 3: Susun Paragraf ---------- */
+function g3(i){
+  if(i===0)mistakes=0;if(i>=P.length)return finish(2);
+  var p=P[i],slots=[null,null,null,null],locked=[false,false,false,false],order=shuffle([0,1,2,3]);setTrack('calm');
+  if(order.join()==='0,1,2,3')order=[2,0,3,1];
+  function place(k,n){var old=slots.indexOf(k);if(old>=0)slots[old]=null;slots[n]=k;sfx('pop');draw()}
+  function draw(){
+    var pool=order.filter(function(k){return slots.indexOf(k)<0}),full=slots.every(function(s){return s!==null})&&!locked.every(Boolean);
+    $('#sl').innerHTML=slots.map(function(s,n){return '<button class="slot'+(s!==null?' full':'')+(locked[n]?' lock':'')+'" data-n="'+n+'"'+(locked[n]?' disabled':'')+'><span class="lab">'+LAB[n]+'</span><span>'+(s!==null?esc(p.s[s]):'Seret kalimat ke sini')+'</span></button>'}).join('');
+    $('#pl').innerHTML=pool.map(function(k){return '<button class="card" data-k="'+k+'">'+esc(p.s[k])+'</button>'}).join('');
+    $('#chk').hidden=!full;
+    $('#sl').querySelectorAll('.slot').forEach(function(b){b.onclick=function(){var n=+b.dataset.n;if(!locked[n]&&slots[n]!==null){slots[n]=null;sfx('pop');draw()}}});
+    $('#pl').querySelectorAll('.card').forEach(function(b){var k=+b.dataset.k;
+      dragify(b,function(){return Array.prototype.filter.call($('#sl').querySelectorAll('.slot'),function(s){return !locked[+s.dataset.n]})},function(t,click){
+        var n;if(click){n=slots.indexOf(null);while(n>=0&&locked[n])n=slots.indexOf(null,n+1);if(n<0)return}else n=+t.dataset.n;place(k,n)});
+    });
+  }
+  el(head('Susun Paragraf: '+p.t,P.length,i)+'<p class="lead">Seret kalimat ke kotak yang benar. Mulai dari kalimat pembuka, lalu kalimat penjelas, dan akhiri dengan kalimat penutup.</p><div class="slots" id="sl"></div><div class="pool" id="pl" role="group" aria-label="Kalimat yang tersedia"></div><div class="fb" id="fb" role="status" aria-live="polite">Seret atau tekan kalimat untuk menaruhnya. Tekan kalimat di kotak jika ingin memindahkannya.</div><div class="row" style="margin-top:12px"><button class="btn go" id="chk" hidden>Periksa urutan</button><button class="btn alt" id="hear2" hidden>Dengarkan lagi</button><button class="btn go" id="next" hidden>Lanjut ›</button></div>');
+  bindBack();say('Mana kalimat yang pantas jadi pembuka? Pikirkan pelan-pelan.');draw();
+  var hlT=null;cleanup=function(){clearInterval(hlT)};
+  function readAll(){speak(p.s.join(' '));var n=0;clearInterval(hlT);var sl=$('#sl').querySelectorAll('.slot');hlT=setInterval(function(){sl.forEach(function(s){s.classList.remove('hl')});if(n>=4){clearInterval(hlT);return}sl[n].classList.add('hl');n++},2300)}
+  $('#chk').onclick=function(){
+    var bad=0;slots.forEach(function(s,n){if(s===n)locked[n]=true;else bad++});
+    if(!bad){fbSet('good','Paragrafmu runtut dan indah! Kalimat pembuka, penjelas, dan penutup sudah pada tempatnya.');say('Hebat! Dengarkan paragrafmu.');sfx('good');confetti();mascot.act('jump');draw();$('#chk').hidden=true;$('#hear2').hidden=false;$('#next').hidden=false;readAll();$('#hear2').onclick=readAll}
+    else{mistakes++;slots=slots.map(function(s,n){return locked[n]?s:null});fbSet('try','Hampir! Kalimat bertanda ✓ sudah benar dan terkunci. Sisanya kembali ke bawah. Petunjuk: kalimat pembuka memperkenalkan bendanya.');say('Tidak apa-apa, kamu sudah dekat.');sfx('try');mascot.act('shake');draw()}
+  };
+  $('#next').onclick=function(){g3(i+1)};
+}
+
+/* ---------- Permainan 4: Detektif Kata Sifat ---------- */
+function g4(i){
+  if(i===0)mistakes=0;if(i>=D.length)return finish(3);
+  var d=D[i],found={},total=d.adj.length;setTrack('sneak');
+  var html=d.x.replace(/([A-Za-zÀ-ÿ]+)/g,function(w){return '<button class="w" data-w="'+w.toLowerCase()+'">'+w+'</button>'});
+  el(head('Detektif Kata Sifat: '+d.t,D.length,i)+'<p class="lead">Tekan semua kata sifat, yaitu kata yang menjelaskan keadaan, warna, ukuran, rasa, atau perasaan.</p><p class="text" id="tx">'+html+'</p><p><span class="chipc" id="cnt">0 dari '+total+' ditemukan</span></p><div class="fb" id="fb" role="status" aria-live="polite">Contoh: pada "bunga harum", kata "harum" adalah kata sifat.</div><div class="row" style="margin-top:12px"><button class="btn alt" id="hear3">Dengarkan paragraf</button><button class="btn alt" id="hint">Beri petunjuk</button><button class="btn go" id="next" hidden>Lanjut ›</button></div>');
+  bindBack();say('Jadilah detektif! Cari kata yang menggambarkan keadaan.');
+  $('#hear3').onclick=function(){speak(d.x)};
+  $('#hint').onclick=function(){var left=d.adj.filter(function(a){return !found[a]});if(!left.length)return;var t=$('#tx').querySelector('.w[data-w="'+left[0]+'"]:not(.found)');if(t){t.classList.remove('hint');void t.offsetWidth;t.classList.add('hint');t.focus()}say('Lihat kata yang berkedip. Itu salah satu kata sifat.')};
+  $('#tx').querySelectorAll('.w').forEach(function(b){b.onclick=function(){
+    var w=b.dataset.w;if(b.classList.contains('found'))return;
+    if(d.adj.indexOf(w)>=0){b.classList.add('found');found[w]=1;var n=Object.keys(found).length;$('#cnt').textContent=n+' dari '+total+' ditemukan';fbSet('good','"'+w+'" adalah kata sifat. Bagus!');say('Ketemu satu!');sfx('good');mascot.act('jump');
+      if(n===total){fbSet('good','Semua kata sifat sudah ketemu! Perhatikan, kata-kata itu membuat '+d.t.toLowerCase()+' terasa hidup.');say('Detektif hebat!');confetti();sfx('win');$('#next').hidden=false;$('#next').focus()}}
+    else{mistakes++;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');fbSet('try','"'+w+'" belum termasuk kata sifat. Cari kata yang menjelaskan keadaan sesuatu.');say('Tidak apa-apa, coba kata lain.');sfx('try');mascot.act('shake')}
+  }});
+  $('#next').onclick=function(){g4(i+1)};
+}
+
+el('<h2>Selamat datang!</h2><p class="lead">Ayo berpetualang bersama Bimo. Kamu akan colek benda 3D, tangkap gelembung kata, dan susun paragraf. Tekan tombol di bawah untuk mulai, lalu lagu riang akan berbunyi.</p><div class="row" style="margin-top:16px"><button class="btn go" id="start" style="font-size:1.3rem;min-height:72px;padding:12px 36px">Mulai bermain</button></div>');
+$('#start').onclick=function(){setMusic(true);sfx('good');mascot.act('jump');menu()};
+})();
+</script>
+
+</body></html>
